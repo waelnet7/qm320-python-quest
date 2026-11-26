@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QM320 Python Quest — Quiz 2 (pandas)</title>
+<style>
+  :root {
+    --navy: #1E2761;
+    --navy-deep: #141B47;
+    --orange: #F5A623;
+    --blue: #4A6CF7;
+    --ice: #CADCFC;
+    --bg: #F3F6FD;
+    --card: #FFFFFF;
+    --text: #1B1F3B;
+    --muted: #5B6383;
+    --line: #DDE4F5;
+    --good: #1F9D61;
+    --good-bg: #E6F6EE;
+    --bad: #C8423B;
+    --bad-bg: #FBEAE9;
+    --code-bg: #10163A;
+    --code-text: #7FE787;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Calibri, "Segoe UI", Candara, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 16px 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0; }
+  h1 { font-size: 26px; letter-spacing: .2px; }
+  h1 span { color: var(--orange); }
+  .tag { font-size: 13px; color: var(--ice); margin-top: 2px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px; padding: 5px 12px; font-size: 14px; white-space: nowrap;
+  }
+  .pill b { color: var(--orange); }
+  main { padding: 20px 0 40px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(30,39,97,.05);
+  }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input[type=text] {
+    font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
+    min-width: 0; flex: 1 1 200px; background: #fff; color: var(--text);
+  }
+  button {
+    font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid transparent;
+    padding: 9px 16px; background: var(--navy); color: #fff; font-weight: 600;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  button.secondary { background: #fff; color: var(--navy); border-color: var(--line); }
+  button.accent { background: var(--orange); color: var(--navy-deep); }
+  button:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+  .xpbar { height: 12px; background: var(--ice); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--orange)); width: 0; transition: width .5s; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .level {
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: #fff;
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .level .wk { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--blue); text-transform: uppercase; }
+  .level h3 { font-size: 19px; color: var(--navy); }
+  .level .topics { font-size: 14px; color: var(--muted); flex: 1; }
+  .stars { font-size: 20px; letter-spacing: 2px; color: #D5DBEA; }
+  .stars .on { color: var(--orange); }
+  .level.locked { background: #F7F8FC; }
+  .level.locked h3, .level.locked .topics { color: #9AA1BC; }
+  .lock { font-size: 13px; color: var(--muted); }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .badge {
+    border: 1px dashed var(--line); border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; color: #9AA1BC;
+  }
+  .badge .ic { font-size: 28px; display: block; filter: grayscale(1); opacity: .45; }
+  .badge b { display: block; font-size: 14px; }
+  .badge.got { border: 1px solid var(--orange); background: #FFF8EA; color: var(--text); }
+  .badge.got .ic { filter: none; opacity: 1; }
+  .qtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--ice); display: block; }
+  .dots i.ok { background: var(--good); }
+  .dots i.no { background: var(--bad); }
+  .dots i.cur { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .kind { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--ice); color: var(--navy); }
+  .kind.bug { background: #FFE9C2; color: #7A4A00; }
+  .kind.trace { background: #DCF3E6; color: #14613C; }
+  .kind.plan { background: #EDE3FF; color: #4B2A8C; }
+  .kind.write { background: #E3ECFF; color: #22368F; }
+  .datafile { border: 1px solid var(--line); border-radius: 12px; margin: 12px 0 0; overflow-x: auto; background: #FAFBFF; }
+  .datafile .cap { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--navy); padding: 6px 14px; background: var(--ice); }
+  .datafile table { border-collapse: collapse; width: 100%; font-family: Consolas, "Cascadia Code", "Courier New", monospace; font-size: 14.5px; }
+  .datafile th, .datafile td { padding: 2px 14px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+  .datafile th { color: var(--navy); background: #EEF2FF; }
+  .datafile td.blank { background: #FFE9C2; }
+  @media (max-width: 520px) { .datafile table { font-size: 13px; } .datafile th, .datafile td { padding: 2px 7px; } .datafile .cap { padding: 6px 8px; } }
+  pre.code {
+    background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 30px 16px 14px;
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace; font-size: 15.5px; line-height: 1.5;
+    overflow-x: auto; position: relative; margin: 10px 0 14px; white-space: pre;
+  }
+  pre.code::before {
+    content: attr(data-lang); position: absolute; top: 8px; left: 14px; font-family: Calibri, Arial, sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--ice);
+  }
+  .question { font-size: 19px; font-weight: 600; color: var(--navy); margin: 4px 0 12px; }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    text-align: left; background: #fff; color: var(--text); border: 2px solid var(--line); font-weight: 400;
+    display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px;
+  }
+  .opt .k {
+    flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ice); color: var(--navy);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+  }
+  .opt .t { white-space: pre-wrap; font-family: Consolas, "Cascadia Code", "Courier New", monospace; font-size: 15px; padding-top: 2px; }
+  .opt .t.plain { font-family: inherit; font-size: 16px; }
+  .opt:hover:not(:disabled) { border-color: var(--blue); filter: none; }
+  .opt.correct { border-color: var(--good); background: var(--good-bg); opacity: 1; }
+  .opt.correct .k { background: var(--good); color: #fff; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); opacity: 1; }
+  .opt.wrong .k { background: var(--bad); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .feedback { margin-top: 14px; border-radius: 12px; padding: 14px; border-left: 5px solid var(--blue); background: #EEF2FF; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--good); background: var(--good-bg); }
+  .feedback.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+  .feedback h3 { font-size: 18px; margin-bottom: 4px; }
+  .revisit { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .hint { margin-top: 12px; padding: 10px 14px; background: #FFF8EA; border: 1px solid #F6DFA9; border-radius: 10px; display: none; font-size: 15px; }
+  .hint.show { display: block; }
+  .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .big { font-size: 46px; font-family: Georgia, serif; color: var(--navy); margin: 6px 0; }
+  .center { text-align: center; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%);
+    background: var(--navy); color: #fff; border-radius: 14px; padding: 12px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    transition: transform .35s; z-index: 10; max-width: calc(100% - 32px); text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast b { color: var(--orange); }
+  .cert {
+    border: 6px double var(--navy); border-radius: 18px; padding: 26px 18px; text-align: center; background: #fff;
+  }
+  .cert h2 { font-size: 28px; color: var(--navy); }
+  .cert .name { font-size: 30px; font-family: Georgia, serif; color: var(--blue); margin: 10px 0; word-break: break-word; }
+  .cert .icons { font-size: 30px; letter-spacing: 6px; margin: 10px 0; }
+  .note { font-size: 14px; color: var(--muted); }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) {
+    h1 { font-size: 22px; }
+    .question { font-size: 17px; }
+    pre.code { font-size: 14px; }
+    .big { font-size: 38px; }
+  }
+  @media print {
+    header, .no-print { display: none !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div>
+      <h1>QM320 <span>Python Quest</span></h1>
+      <div class="tag">Programming for Business Analytics · University of Bahrain · Quiz 2 practice: Weeks 8–9, pandas (not graded)</div>
+    </div>
+    <div class="stats">
+      <span class="pill">XP <b id="hdr-xp">0</b></span>
+      <span class="pill">Rank <b id="hdr-rank">Beginner</b></span>
+      <span class="pill">Badges <b id="hdr-badges">0</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="card">
+      <h2 style="font-size:21px;color:var(--navy)">Welcome, analyst!</h2>
+      <p class="muted" style="margin:6px 0 12px">Get ready for Quiz 2, the practical quiz on Weeks 8–9 (pandas). Four levels follow the four class sessions, so start with the one you are least sure about. Each question shows a small data file and some code: say what it prints, find the bug, or choose the line that does the job. The <b>Quiz 2 Challenge</b> uses a new file in the quiz's practical style. It opens when you have finished any two levels. In the quiz you will <b>type</b> the code yourself, so after each level open Jupyter and write the lines again without looking. Earn XP, stars and badges, and replay any level to improve your stars. Your progress is saved on this device only.</p>
+      <div class="row">
+        <label for="nick" class="muted" style="font-size:15px">Your name for the certificate:</label>
+        <input type="text" id="nick" maxlength="40" placeholder="e.g. Fatima A.">
+      </div>
+      <div style="margin-top:14px">
+        <div class="row" style="justify-content:space-between">
+          <span><b id="rank-name">Beginner</b> <span class="muted" id="rank-next"></span></span>
+          <span class="muted" id="xp-text"></span>
+        </div>
+        <div class="xpbar"><i id="xp-fill"></i></div>
+      </div>
+    </div>
+
+    <h2 style="font-size:20px;color:var(--navy);margin:20px 0 10px">Levels</h2>
+    <div class="levels" id="levels"></div>
+
+    <h2 style="font-size:20px;color:var(--navy);margin:24px 0 10px">Badges</h2>
+    <div class="card"><div class="badges" id="badges"></div></div>
+
+    <div class="row no-print" style="justify-content:space-between;margin-top:8px">
+      <button class="accent" id="btn-cert">🏆 My certificate</button>
+      <button class="secondary" id="btn-reset">Reset my progress</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="qtop">
+        <div>
+          <div class="muted" style="font-size:14px" id="q-level"></div>
+          <div class="dots" id="q-dots" aria-hidden="true"></div>
+        </div>
+        <div class="stats">
+          <span class="pill" style="background:var(--ice);color:var(--navy);border-color:var(--ice)">XP this level <b id="q-xp" style="color:var(--navy)">0</b></span>
+          <span class="pill" style="background:#FFF3DB;color:#7A4A00;border-color:#F6DFA9">🔥 Streak <b id="q-streak" style="color:#7A4A00">0</b></span>
+        </div>
+      </div>
+      <span class="kind" id="q-kind">Predict the output</span>
+      <div class="datafile hidden" id="q-file"></div>
+      <pre class="code" id="q-code" data-lang="PYTHON"></pre>
+      <div class="question" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="hint" id="q-hint"></div>
+      <div class="feedback" id="q-feedback" role="status" aria-live="polite">
+        <h3 id="fb-title"></h3>
+        <div id="fb-text"></div>
+        <div class="revisit" id="fb-revisit"></div>
+      </div>
+      <div class="actions">
+        <div class="row">
+          <button class="secondary" id="btn-quit">← Map</button>
+          <button class="secondary" id="btn-hint">💡 Hint (−5 XP)</button>
+        </div>
+        <button id="btn-next" disabled>Next →</button>
+      </div>
+    </div>
+    <p class="note center">Tip: press 1–4 to answer and Enter for the next question.</p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden">
+    <div class="card center">
+      <div class="muted" id="r-level"></div>
+      <div class="big" id="r-score"></div>
+      <div class="stars" id="r-stars" style="font-size:34px"></div>
+      <p id="r-msg" style="margin:10px 0 4px"></p>
+      <p class="muted" id="r-xp"></p>
+      <div id="r-badges" style="margin-top:8px"></div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="secondary" id="btn-replay">↻ Replay level</button>
+        <button id="btn-map">Back to the map</button>
+      </div>
+    </div>
+    <div class="card" id="r-review"></div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section id="certificate" class="hidden">
+    <div class="cert">
+      <div class="muted">QM320 · Programming for Business Analytics · University of Bahrain</div>
+      <h2 style="margin-top:10px">Python Quest — Certificate of Progress</h2>
+      <div class="name" id="c-name"></div>
+      <div id="c-line"></div>
+      <div class="icons" id="c-icons"></div>
+      <div class="muted" id="c-date"></div>
+      <p class="note" style="margin-top:14px">Practice game — not part of the course grade.</p>
+    </div>
+    <div class="row no-print" style="justify-content:center;margin-top:14px">
+      <button class="secondary" id="btn-cert-back">← Map</button>
+      <button id="btn-print">Print / save as PDF</button>
+    </div>
+    <p class="note center no-print">Take a screenshot and share it in our MS Teams channel.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Question bank. Every answer, and every wrong option, is checked by running the code in Python (pandas) before release. -->
+<script type="application/json" id="bank">
+{
+  "files": {
+    "shop_orders.csv": "order_id,city,product,amount\n201,Manama,Laptop,450.0\n202,Riffa,Phone,300.0\n203,Manama,Tablet,120.5\n204,Muharraq,Phone,280.0\n205,Riffa,Laptop,500.0\n206,Manama,Phone,90.0\n207,Muharraq,Tablet,150.0\n208,Manama,Laptop,410.0\n",
+    "new_orders.csv": "order_id,city,product,amount\n301,Manama,Phone,200.0\n302,Riffa,Laptop,\n303,,Tablet,95.0\n304,Manama,Phone,310.0\n304,Manama,Phone,310.0\n305,Muharraq,Laptop,\n",
+    "cafe_orders.csv": "invoice,branch,item,total\n501,Seef,Coffee,12.0\n502,Juffair,Tea,8.0\n503,Seef,Cake,25.0\n504,Seef,Coffee,15.0\n505,Juffair,Cake,30.0\n506,Saar,Tea,6.0\n507,Seef,Tea,9.0\n508,Saar,Coffee,14.0\n"
+  },
+  "levels": [
+    {
+      "id": "q2a",
+      "week": "Week 8 · Session 1",
+      "title": "Load and Check",
+      "badge": "file_opener",
+      "topics": "read_csv, head, shape, column total, value_counts, blanks and repeated rows, try / except",
+      "questions": [
+        {
+          "id": "a1",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df.shape)",
+          "q": "What does this print?",
+          "options": [
+            "(8, 4)",
+            "(4, 8)",
+            "(9, 4)",
+            "8"
+          ],
+          "answer": 0,
+          "hint": "shape is (rows, columns). Is the header line a row of data?",
+          "explain": "shape gives (rows, columns): 8 orders and 4 columns. The header line holds the column names, so it is not counted as a row.",
+          "revisit": "Week 8 — slide 6 and Lab A1: read_csv, head, shape",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "a2",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df.head())",
+          "q": "How many rows does this show, and which order is the last one shown?",
+          "options": [
+            "5 rows — the last is order 205",
+            "8 rows — the last is order 208",
+            "5 rows — the last is order 208",
+            "3 rows — the last is order 203"
+          ],
+          "answer": 0,
+          "hint": "head() with empty brackets shows a fixed number of rows from the TOP.",
+          "explain": "head() shows the first 5 rows, so it stops at order 205. tail() shows the last 5 rows, ending at 208.",
+          "revisit": "Week 8 — slide 6 and Lab A1: head and tail",
+          "plain": true,
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "a3",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df[\"amount\"].sum())",
+          "q": "What does this print?",
+          "options": [
+            "2300.5",
+            "287.5625",
+            "8",
+            "500.0"
+          ],
+          "answer": 0,
+          "hint": "sum() adds every value in the one column you picked.",
+          "explain": "df[\"amount\"] picks the amount column and sum() adds its 8 values: BD 2300.5. (287.5625 is the mean, 8 the number of rows, 500.0 the biggest order.)",
+          "revisit": "Week 8 — slide 12 and Lab A3: a column total",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "a4",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df[\"city\"].value_counts())",
+          "q": "What is on the FIRST line of the counts?",
+          "options": [
+            "Manama 4",
+            "Manama 1070.5",
+            "Muharraq 2",
+            "Laptop 3"
+          ],
+          "answer": 0,
+          "hint": "value_counts() counts the ROWS for each city and puts the biggest count first.",
+          "explain": "value_counts() counts how many orders each city has, biggest first: Manama 4, then Riffa 2 and Muharraq 2. It counts rows; it does not add amounts.",
+          "revisit": "Week 8 — slide 20 and Lab B4: value_counts",
+          "plain": true,
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "a5",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"new_orders.csv\")\nprint(df.isna().sum())",
+          "q": "What does this print? (Look for the empty cells in the file.)",
+          "options": [
+            "order_id    0\ncity        1\nproduct     0\namount      2\ndtype: int64",
+            "order_id    6\ncity        5\nproduct     6\namount      4\ndtype: int64",
+            "order_id    0\ncity        0\nproduct     0\namount      0\ndtype: int64",
+            "3"
+          ],
+          "answer": 0,
+          "hint": "isna().sum() counts the BLANKS in each column, one line per column.",
+          "explain": "isna().sum() counts the blanks column by column: city has 1 empty cell and amount has 2. The other columns have none.",
+          "revisit": "Week 8 — slide 11 and Lab A2: blanks in each column",
+          "file": "new_orders.csv"
+        },
+        {
+          "id": "a6",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"new_orders.csv\")\nprint(df.duplicated().sum())",
+          "q": "What does this print?",
+          "options": [
+            "1",
+            "2",
+            "0",
+            "6"
+          ],
+          "answer": 0,
+          "hint": "A row is counted only when it repeats an EARLIER row exactly.",
+          "explain": "Order 304 appears twice with the same values. The second copy repeats an earlier row, so the count is 1 — the first copy is not counted.",
+          "revisit": "Week 8 — slide 11: rows that repeat an earlier row",
+          "file": "new_orders.csv"
+        },
+        {
+          "id": "a7",
+          "kind": "predict",
+          "code": "import pandas as pd\ntry:\n    df = pd.read_csv(\"saar_orders.csv\")\n    print(\"Loaded\", df.shape[0], \"rows\")\nexcept FileNotFoundError:\n    print(\"File not found - ask the branch.\")\nprint(\"Done\")",
+          "q": "The file saar_orders.csv is NOT in the folder. What does this print?",
+          "options": [
+            "File not found - ask the branch.\nDone",
+            "Loaded 0 rows\nDone",
+            "File not found - ask the branch.",
+            "A red FileNotFoundError box and nothing else"
+          ],
+          "answer": 0,
+          "hint": "When the line inside try fails, Python jumps to except. What about the line after the whole block?",
+          "explain": "read_csv fails, so Python jumps to except and prints the message — no red error box. The program then carries on, so Done is printed too.",
+          "revisit": "Week 8 — slide 8 and Lab A4: try / except FileNotFoundError"
+        },
+        {
+          "id": "a8",
+          "kind": "bug",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df[\"Amount\"].sum())",
+          "q": "This cell stops with an error. Which error, and why?",
+          "options": [
+            "KeyError — the column is amount, not Amount",
+            "NameError — df was never created",
+            "FileNotFoundError — the file is missing",
+            "No error — it prints 2300.5"
+          ],
+          "answer": 0,
+          "hint": "Compare the name in the brackets with the header of the file, letter by letter.",
+          "explain": "Column names are exact: capital and small letters matter. The file has amount, so \"Amount\" is not found — KeyError. Print df.columns to see the real names.",
+          "revisit": "Week 8 — slide 6 (df.columns) and Lab C4",
+          "plain": true,
+          "file": "shop_orders.csv"
+        }
+      ]
+    },
+    {
+      "id": "q2b",
+      "week": "Week 8 · Session 2",
+      "title": "Inside the Table",
+      "badge": "table_reader",
+      "topics": "Series, .loc and .iloc, min / max / mean, unique, one expression for a whole column",
+      "questions": [
+        {
+          "id": "b1",
+          "kind": "predict",
+          "code": "import pandas as pd\nvisitors = pd.Series([80, 150, 95], index=[\"Fri\", \"Sat\", \"Sun\"])\nprint(visitors.loc[\"Sat\"])\nprint(visitors.iloc[0])",
+          "q": "What does this print?",
+          "options": [
+            "150\n80",
+            "150\n150",
+            "80\n150",
+            "150\n95"
+          ],
+          "answer": 0,
+          "hint": ".loc uses the LABEL. .iloc uses the POSITION, and positions start at 0.",
+          "explain": ".loc[\"Sat\"] finds the label Sat: 150. .iloc[0] is the first position: 80 (Friday).",
+          "revisit": "Week 8 — slide 17 and Lab B1: .loc (label) and .iloc (position)"
+        },
+        {
+          "id": "b2",
+          "kind": "bug",
+          "code": "import pandas as pd\nvisitors = pd.Series([80, 150, 95], index=[\"Fri\", \"Sat\", \"Sun\"])\n________",
+          "q": "The analyst wants Sunday's visitors (95), but print(visitors.loc[2]) gives a KeyError. Which line works?",
+          "options": [
+            "print(visitors.iloc[2])",
+            "print(visitors.loc[3])",
+            "print(visitors.iloc[\"Sun\"])",
+            "print(visitors[Sun])"
+          ],
+          "answer": 0,
+          "hint": "The labels are Fri, Sat, Sun. The number 2 is a position, not a label.",
+          "explain": ".loc looks for a LABEL, and there is no label 2 — the labels are Fri, Sat and Sun. Use .iloc[2] for the third position, or .loc[\"Sun\"] for the label.",
+          "revisit": "Week 8 — slide 17 and Lab B2: KeyError with .loc"
+        },
+        {
+          "id": "b3",
+          "kind": "predict",
+          "code": "import pandas as pd\nunits = pd.Series([40, 60, 20])\nprint(units.sum(), units.mean(), units.max())",
+          "q": "What does this print?",
+          "options": [
+            "120 40.0 60",
+            "120 40 60",
+            "120 60.0 60",
+            "3 40.0 60"
+          ],
+          "answer": 0,
+          "hint": "sum adds, mean is the average, max is the biggest. Which one always shows a decimal point?",
+          "explain": "sum is 120, max is 60, and the mean is 120 / 3 = 40.0 — an average always shows a decimal point.",
+          "revisit": "Week 8 — slide 16: a Series and its sum, mean, max"
+        },
+        {
+          "id": "b4",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nsales = df[\"amount\"]\nprint(sales.min(), sales.max())",
+          "q": "What does this print?",
+          "options": [
+            "90.0 500.0",
+            "500.0 90.0",
+            "201 208",
+            "90.0 450.0"
+          ],
+          "answer": 0,
+          "hint": "df[\"amount\"] is one column. min is the smallest value in it, max the biggest.",
+          "explain": "One column of the table is a Series. Its smallest value is 90.0 (order 206) and its biggest is 500.0 (order 205).",
+          "revisit": "Week 8 — slide 18: one column is a Series",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "b5",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\naverage = df[\"amount\"].mean()\nprint(f\"BD {average:.2f}\")",
+          "q": "What does this print?",
+          "options": [
+            "BD 287.56",
+            "BD 2300.50",
+            "BD 287.5625",
+            "BD 328.64"
+          ],
+          "answer": 0,
+          "hint": "mean() is the total divided by the number of rows. :.2f shows two decimals.",
+          "explain": "The total 2300.5 divided by 8 orders is 287.5625, and :.2f shows it with two decimals: BD 287.56. (328.64 is the slip of dividing by 7.)",
+          "revisit": "Week 8 — slide 12 and Lab B4: the average of a column",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "b6",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df[\"product\"].unique())",
+          "q": "What does this print?",
+          "options": [
+            "['Laptop' 'Phone' 'Tablet']",
+            "['Laptop' 'Phone' 'Tablet' 'Phone' 'Laptop' 'Phone' 'Tablet' 'Laptop']",
+            "3",
+            "['Laptop' 'Laptop' 'Laptop' 'Phone' 'Phone' 'Phone' 'Tablet' 'Tablet']"
+          ],
+          "answer": 0,
+          "hint": "unique() answers: WHICH products appear? Each one is listed once.",
+          "explain": "unique() lists each different value once, in the order it first appears: Laptop, Phone, Tablet. To COUNT the rows of each one, use value_counts().",
+          "revisit": "Week 8 — slide 20: unique and value_counts",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "b7",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nnew_amount = df[\"amount\"] * 2\nprint(new_amount.max())\nprint(df[\"amount\"].max())",
+          "q": "What does this print?",
+          "options": [
+            "1000.0\n500.0",
+            "1000.0\n1000.0",
+            "500.0\n500.0",
+            "500.0\n1000.0"
+          ],
+          "answer": 0,
+          "hint": "One expression changes every value at once — but where is the result stored?",
+          "explain": "* 2 doubles every amount at once, with no loop, and the result goes into new_amount. The amount column in df is unchanged, so its biggest value is still 500.0.",
+          "revisit": "Week 8 — slides 19 and 22, Lab B5: one expression for the whole column",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "b8",
+          "kind": "bug",
+          "code": "________\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df.shape)",
+          "q": "This is the first cell of a new notebook. Without the missing first line it stops with NameError: name 'pd' is not defined. Which line is missing?",
+          "options": [
+            "import pandas as pd",
+            "import pandas",
+            "import pd",
+            "pd = pandas"
+          ],
+          "answer": 0,
+          "hint": "pd is a short name. Which line creates that short name?",
+          "explain": "import pandas as pd loads the pandas library and gives it the short name pd. import pandas alone loads it, but the name pd still does not exist.",
+          "revisit": "Week 8 — slide 4 (The Analyst's Toolbox) and slide 6",
+          "file": "shop_orders.csv"
+        }
+      ]
+    },
+    {
+      "id": "q2c",
+      "week": "Week 9 · Session 1",
+      "title": "Select and Filter",
+      "badge": "row_filter",
+      "topics": "two brackets, a new column, filters with > and ==, two conditions with & and |, .loc",
+      "questions": [
+        {
+          "id": "c1",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nsub = ________\nprint(sub.shape)",
+          "q": "The manager wants a small TABLE with two columns: city and amount. Which code fills the gap?",
+          "options": [
+            "df[[\"city\", \"amount\"]]",
+            "df[\"city\", \"amount\"]",
+            "df(\"city\", \"amount\")",
+            "df[city, amount]"
+          ],
+          "answer": 0,
+          "hint": "One column: one pair of brackets. Several columns: a LIST of names inside the brackets.",
+          "explain": "Two or more columns need double brackets: the inner brackets are a list of column names. The result is a table with 8 rows and 2 columns.",
+          "revisit": "Week 9 — slide 4 and Lab A1: one column, two brackets",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c2",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\ndf[\"vat\"] = df[\"amount\"] * 0.10\nprint(df.shape)\nprint(df[\"vat\"].max())",
+          "q": "What does this print?",
+          "options": [
+            "(8, 5)\n50.0",
+            "(8, 4)\n50.0",
+            "(9, 4)\n50.0",
+            "(8, 5)\n500.0"
+          ],
+          "answer": 0,
+          "hint": "A new column makes the table wider, not longer. 10% of the biggest amount is …?",
+          "explain": "df[\"vat\"] = … adds a fifth COLUMN, so the shape is (8, 5). Each vat is 10% of its amount; the biggest is 10% of 500.0 = 50.0.",
+          "revisit": "Week 9 — slide 6 and Lab A2: a new column",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c3",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nbig = df[df[\"amount\"] > 300]\nprint(len(big))",
+          "q": "What does this print?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "8"
+          ],
+          "answer": 0,
+          "hint": "Check each amount: is it ABOVE 300? What about the order of exactly 300?",
+          "explain": "Only 450.0, 500.0 and 410.0 are above 300, so 3 orders are kept. Order 202 is exactly 300, and > does not include it (>= would give 4).",
+          "revisit": "Week 9 — slide 8 and Lab A3: filter the rows",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c4",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nbig = df[df[\"amount\"] > 300]\nprint(len(df), len(big))",
+          "q": "What does this print?",
+          "options": [
+            "8 3",
+            "3 3",
+            "8 8",
+            "5 3"
+          ],
+          "answer": 0,
+          "hint": "Does a filter change df, or does it make a new table?",
+          "explain": "A filter makes a NEW table. big holds the 3 orders above 300; df still has all 8 orders.",
+          "revisit": "Week 9 — slide 9 (the vote): a filter gives a new table",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c5",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nmanama = df[df[\"city\"] == \"Manama\"]\nprint(len(manama))\nprint(manama[\"amount\"].sum())",
+          "q": "What does this print?",
+          "options": [
+            "4\n1070.5",
+            "4\n2300.5",
+            "1\n450.0",
+            "3\n1070.5"
+          ],
+          "answer": 0,
+          "hint": "First keep the Manama rows, then add only THEIR amounts.",
+          "explain": "Four orders are from Manama (201, 203, 206, 208). Their amounts 450.0 + 120.5 + 90.0 + 410.0 make 1070.5. The total comes from manama, not from df.",
+          "revisit": "Week 9 — slide 10 and Lab A3: a text condition",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c6",
+          "kind": "bug",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nmanama_big = ________\nprint(len(manama_big))",
+          "q": "The analyst wrote  df[df[\"city\"] == \"Manama\" and df[\"amount\"] > 100]  and got a ValueError. Which code is right?",
+          "options": [
+            "df[(df[\"city\"] == \"Manama\") & (df[\"amount\"] > 100)]",
+            "df[(df[\"city\"] == \"Manama\") and (df[\"amount\"] > 100)]",
+            "df[df[\"city\"] == \"Manama\" & df[\"amount\"] > 100]",
+            "df[(df[\"city\"] = \"Manama\") & (df[\"amount\"] > 100)]"
+          ],
+          "answer": 0,
+          "hint": "Two rules for a filter: use & (not and), and put brackets round EACH condition.",
+          "explain": "In a pandas filter, 'both conditions' is written with &, and each condition needs its own brackets. Three Manama orders are above 100: 450.0, 120.5 and 410.0.",
+          "revisit": "Week 9 — slide 11 and Lab A4: two conditions with &",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c7",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nphones = df.loc[df[\"product\"] == \"Phone\", [\"city\", \"amount\"]]\nprint(phones.shape)",
+          "q": "What does this print?",
+          "options": [
+            "(3, 2)",
+            "(3, 4)",
+            "(8, 2)",
+            "(2, 3)"
+          ],
+          "answer": 0,
+          "hint": ".loc[filter, columns]: the filter chooses the rows, the list chooses the columns.",
+          "explain": "The filter keeps the 3 Phone orders, and the list keeps only 2 columns (city and amount): shape (3, 2).",
+          "revisit": "Week 9 — slide 10 and Lab A3: .loc[filter, columns]",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "c8",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\noutside = df[(df[\"city\"] == \"Riffa\") | (df[\"city\"] == \"Muharraq\")]\nprint(len(outside))",
+          "q": "What does this print?",
+          "options": [
+            "4",
+            "0",
+            "2",
+            "8"
+          ],
+          "answer": 0,
+          "hint": "| means EITHER condition can be true.",
+          "explain": "| keeps a row when either condition is true: 2 Riffa orders + 2 Muharraq orders = 4. With & the answer would be 0 — no order is from both cities at once.",
+          "revisit": "Week 9 — slide 11: | means either",
+          "file": "shop_orders.csv"
+        }
+      ]
+    },
+    {
+      "id": "q2d",
+      "week": "Week 9 · Session 2",
+      "title": "Sort, Group, Report",
+      "badge": "report_builder",
+      "topics": "sort_values and Top-N, groupby with sum and mean, to_csv",
+      "questions": [
+        {
+          "id": "d1",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nfirst = df.sort_values(\"amount\").head(3)\nprint(first[[\"order_id\", \"amount\"]])",
+          "q": "Which three orders does this show?",
+          "options": [
+            "206, 203, 207 — the three SMALLEST orders",
+            "205, 201, 208 — the three BIGGEST orders",
+            "201, 202, 203 — the first three rows of the file",
+            "206, 207, 208 — the last three rows of the file"
+          ],
+          "answer": 0,
+          "hint": "sort_values sorts from small to large unless you say otherwise.",
+          "explain": "sort_values is ascending by default: smallest first. So head(3) shows the three smallest orders: 206 (90.0), 203 (120.5) and 207 (150.0).",
+          "revisit": "Week 9 — slide 15 and Lab B4: ascending is the default",
+          "plain": true,
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d2",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\ntop3 = ________\nprint(top3[\"amount\"].sum())",
+          "q": "Which code gives the 3 BIGGEST orders, biggest first?",
+          "options": [
+            "df.sort_values(\"amount\", ascending=False).head(3)",
+            "df.sort_values(\"amount\").head(3)",
+            "df.head(3).sort_values(\"amount\", ascending=False)",
+            "df.sort_values(\"amount\", ascending=False).tail(3)"
+          ],
+          "answer": 0,
+          "hint": "Sort first — biggest at the top — and only then keep the first 3.",
+          "explain": "A Top-N needs ascending=False (biggest first) and then head(3). The three biggest are 500.0, 450.0 and 410.0, total 1360.0. Taking head(3) BEFORE sorting keeps only the first three rows of the file.",
+          "revisit": "Week 9 — slide 15 and Lab B1: Top-N",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d3",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\ntop2 = df.sort_values(\"amount\", ascending=False).head(2)\nprint(top2[\"amount\"].sum())",
+          "q": "What does this print?",
+          "options": [
+            "950.0",
+            "210.5",
+            "750.0",
+            "500.0"
+          ],
+          "answer": 0,
+          "hint": "Which are the two biggest amounts? Then add them.",
+          "explain": "Biggest first, the top two orders are 500.0 and 450.0, so the total is 950.0. (210.5 is the two smallest — the ascending slip; 750.0 is the first two rows — no sort.)",
+          "revisit": "Week 9 — slide 15 and Lab B1: Top-N",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d4",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nprint(df.groupby(\"city\")[\"amount\"].sum())",
+          "q": "What does this print?",
+          "options": [
+            "city\nManama      1070.5\nMuharraq     430.0\nRiffa        800.0\nName: amount, dtype: float64",
+            "city\nManama      4\nMuharraq    2\nRiffa       2\nName: amount, dtype: int64",
+            "city\nManama      267.625\nMuharraq    215.000\nRiffa       400.000\nName: amount, dtype: float64",
+            "2300.5"
+          ],
+          "answer": 0,
+          "hint": "groupby splits the rows by city; sum() then gives ONE total for each city.",
+          "explain": "groupby(\"city\") makes one group per city and sum() adds the amounts in each group: Manama 1070.5, Muharraq 430.0, Riffa 800.0 — in A–Z order.",
+          "revisit": "Week 9 — slide 16 and Lab B2: groupby and sum",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d5",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\ntotals = df.groupby(\"product\")[\"amount\"].sum()\ntotals = totals.sort_values(ascending=False)\nprint(totals)",
+          "q": "Which product is on the FIRST line, and with which figure?",
+          "options": [
+            "Laptop 1360.0",
+            "Tablet 270.5",
+            "Laptop 3",
+            "Phone 670.0"
+          ],
+          "answer": 0,
+          "hint": "First one total per product, then the totals are sorted biggest first.",
+          "explain": "The totals are Laptop 1360.0, Phone 670.0 and Tablet 270.5. Sorted with ascending=False, the leader comes first: Laptop 1360.0.",
+          "revisit": "Week 9 — slide 18 and Lab B2: sort the group totals",
+          "plain": true,
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d6",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\naverage = df.groupby(\"city\")[\"amount\"].mean()\nprint(average.loc[\"Riffa\"])",
+          "q": "What does this print?",
+          "options": [
+            "400.0",
+            "800.0",
+            "2",
+            "287.5625"
+          ],
+          "answer": 0,
+          "hint": "mean() gives the AVERAGE order of each city. Riffa has two orders.",
+          "explain": "Riffa has two orders, 300.0 and 500.0. Their average is 800.0 / 2 = 400.0. (800.0 is Riffa's total; 287.5625 is the average of ALL orders.)",
+          "revisit": "Week 9 — slide 16: groupby with mean",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d7",
+          "kind": "bug",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\n________\nprint(df.head(3)[\"amount\"].sum())",
+          "q": "The analyst ran  df.sort_values(\"amount\", ascending=False)  on its own line, but the total of the \"top 3\" is 870.5 — the first three rows of the file. Which line gives the real top 3 (1360.0)?",
+          "options": [
+            "df = df.sort_values(\"amount\", ascending=False)",
+            "df.sort_values(\"amount\", ascending=True)",
+            "df.sort(\"amount\")",
+            "df.sort_values(\"amount\", ascending=False).head(3)"
+          ],
+          "answer": 0,
+          "hint": "sort_values gives back a NEW sorted table. Where was it stored?",
+          "explain": "sort_values does not change df — it returns a new sorted table. Store it (df = …, or a new name such as top) and then take head(3).",
+          "revisit": "Week 9 — slides 9 and 15: the result is a NEW table",
+          "file": "shop_orders.csv"
+        },
+        {
+          "id": "d8",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"shop_orders.csv\")\nsummary = df.groupby(\"city\")[\"amount\"].sum()\nsummary.to_csv(\"city_report.csv\", header=[\"revenue\"])\n\nreport = pd.read_csv(\"city_report.csv\")\nprint(report.shape)",
+          "q": "The report is saved, then opened again. What does this print?",
+          "options": [
+            "(3, 2)",
+            "(8, 4)",
+            "(3, 1)",
+            "(1, 3)"
+          ],
+          "answer": 0,
+          "hint": "The report has one row per city. Which columns does the saved file keep?",
+          "explain": "The summary has one total per city, so the file has 3 rows. to_csv keeps the city names and the totals (named revenue): 2 columns.",
+          "revisit": "Week 9 — slide 18 and Lab B3: save the report with to_csv",
+          "file": "shop_orders.csv"
+        }
+      ]
+    },
+    {
+      "id": "q2x",
+      "week": "Weeks 8–9",
+      "title": "Quiz 2 Challenge",
+      "badge": "quiz_ready",
+      "final": true,
+      "topics": "Practical style on a new file: choose the code that loads, checks, filters and ranks",
+      "questions": [
+        {
+          "id": "e1",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = ________\nprint(df.shape)",
+          "q": "Load the file cafe_orders.csv into df. Which code fills the gap?",
+          "options": [
+            "pd.read_csv(\"cafe_orders.csv\")",
+            "pd.read_csv(cafe_orders.csv)",
+            "pd.read(\"cafe_orders.csv\")",
+            "pd.read_csv(\"cafe_orders\")"
+          ],
+          "answer": 0,
+          "hint": "The file name is text, and it needs its ending.",
+          "explain": "pd.read_csv needs the full file name in quotes: \"cafe_orders.csv\". Without quotes Python looks for a variable; without .csv the file is not found.",
+          "revisit": "Week 8 — slide 6 and Lab A1: read_csv",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e2",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\n________",
+          "q": "Print the number of BLANKS in each column. Which line does it?",
+          "options": [
+            "print(df.isna().sum())",
+            "print(df.duplicated().sum())",
+            "print(df.shape)",
+            "print(df.head())"
+          ],
+          "answer": 0,
+          "hint": "is-na asks 'is it missing?'; sum() then counts per column.",
+          "explain": "df.isna().sum() counts the missing values column by column — here 0 everywhere. duplicated().sum() counts repeated rows, which is a different check.",
+          "revisit": "Week 8 — slide 11 and Lab A2: the whole-table checks",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e3",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\n________",
+          "q": "Print the number of orders PER BRANCH. Which line does it?",
+          "options": [
+            "print(df[\"branch\"].value_counts())",
+            "print(df[\"branch\"].unique())",
+            "print(df[\"branch\"].sum())",
+            "print(df[\"Branch\"].value_counts())"
+          ],
+          "answer": 0,
+          "hint": "You need a count of rows for each branch name.",
+          "explain": "value_counts() counts the rows for each branch: Seef 4, Juffair 2, Saar 2. unique() only lists the names, and \"Branch\" with a capital B is a KeyError.",
+          "revisit": "Week 8 — slide 20 and Lab B4: value_counts",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e4",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\n________\nprint(round(df[\"vat\"].sum(), 2))",
+          "q": "Add a column vat that is 10% of total, so the last line can print the total VAT (11.9). Which line fills the gap?",
+          "options": [
+            "df[\"vat\"] = df[\"total\"] * 0.10",
+            "df[\"vat\"] = df[\"total\"] * 10",
+            "vat = df[\"total\"] * 0.10",
+            "df[\"vat\"] = df[\"Total\"] * 0.10"
+          ],
+          "answer": 0,
+          "hint": "10% is 0.10. A new column is created with df[\"new name\"] = …",
+          "explain": "df[\"vat\"] = df[\"total\"] * 0.10 makes the new column: 10% of every total at once. vat = … alone makes a separate variable, so df has no vat column.",
+          "revisit": "Week 9 — slide 6 and Lab A2: a new column",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e5",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\nbig = df[df[\"total\"] > 12]\nprint(len(big))\nprint(big[\"total\"].sum())",
+          "q": "The manager asks for the orders ABOVE BD 12. What does this print?",
+          "options": [
+            "4\n84.0",
+            "5\n96.0",
+            "4\n119.0",
+            "8\n119.0"
+          ],
+          "answer": 0,
+          "hint": "'Above 12' does not include an order of exactly 12.",
+          "explain": "Above 12: 25.0, 15.0, 30.0 and 14.0 — 4 orders, total 84.0. Order 501 is exactly 12, so > leaves it out. (>= would give 5 orders and 96.0 — 'above' means >.)",
+          "revisit": "Week 9 — slide 8 and Lab A4: filter, then count and total",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e6",
+          "kind": "bug",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\nseef_big = ________\nprint(len(seef_big))\nprint(seef_big[\"total\"].sum())",
+          "q": "The Seef orders above BD 10 are needed, but  df[df[\"branch\"] == \"Seef\" & df[\"total\"] > 10]  stops with an error. Which code is right?",
+          "options": [
+            "df[(df[\"branch\"] == \"Seef\") & (df[\"total\"] > 10)]",
+            "df[(df[\"branch\"] == \"Seef\") and (df[\"total\"] > 10)]",
+            "df[df[\"branch\"] == \"Seef\", df[\"total\"] > 10]",
+            "df[(df[\"branch\"] == Seef) & (df[\"total\"] > 10)]"
+          ],
+          "answer": 0,
+          "hint": "The & is right. What is missing round each condition?",
+          "explain": "Each condition needs its own brackets, joined by &: (…) & (…). Three Seef orders are above 10 — 12.0, 25.0 and 15.0 — total 52.0.",
+          "revisit": "Week 9 — slide 11 and Lab A4: brackets round each condition",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e7",
+          "kind": "write",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\ntop3 = df.sort_values(\"total\", ascending=False).head(3)\n________",
+          "q": "Show the top 3 orders with ONLY the columns invoice, branch and total. Which line does it?",
+          "options": [
+            "print(top3[[\"invoice\", \"branch\", \"total\"]])",
+            "print(top3[\"invoice\", \"branch\", \"total\"])",
+            "print(top3[invoice, branch, total])",
+            "print(top3(\"invoice\", \"branch\", \"total\"))"
+          ],
+          "answer": 0,
+          "hint": "Several columns: a list of names inside the brackets — double brackets.",
+          "explain": "Several columns need double brackets: top3[[\"invoice\", \"branch\", \"total\"]]. The names are text, so each one is in quotes.",
+          "revisit": "Week 9 — slides 4 and 15, Lab B1: Top-N with chosen columns",
+          "file": "cafe_orders.csv"
+        },
+        {
+          "id": "e8",
+          "kind": "predict",
+          "code": "import pandas as pd\ndf = pd.read_csv(\"cafe_orders.csv\")\ntop3 = df.sort_values(\"total\", ascending=False).head(3)\nprint(top3[\"total\"].sum())",
+          "q": "What is the total of the 3 biggest orders?",
+          "options": [
+            "70.0",
+            "23.0",
+            "45.0",
+            "119.0"
+          ],
+          "answer": 0,
+          "hint": "Find the three biggest totals in the file, then add them.",
+          "explain": "The three biggest orders are 30.0, 25.0 and 15.0, so the total is 70.0. (23.0 is the three smallest — forgetting ascending=False; 45.0 is the first three rows — no sort.)",
+          "revisit": "Week 9 — slide 15 and Lab B1: Top-N",
+          "file": "cafe_orders.csv"
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var BANK = JSON.parse(document.getElementById("bank").textContent);
+  var LEVELS = BANK.levels;
+  var STORE_KEY = "qm320_python_quest_quiz2";
+  var XP_RIGHT = 10, XP_STREAK = 5, XP_HINT = 5;
+  var RANKS = [
+    { min: 0, name: "Beginner" },
+    { min: 150, name: "Explorer" },
+    { min: 300, name: "Analyst" },
+    { min: 450, name: "Data Pro" }
+  ];
+  var BADGES = [
+    { id: "file_opener", icon: "📂", name: "File Opener", rule: "Finish Load and Check" },
+    { id: "table_reader", icon: "🔎", name: "Table Reader", rule: "Finish Inside the Table" },
+    { id: "row_filter", icon: "🎯", name: "Row Filter", rule: "Finish Select and Filter" },
+    { id: "report_builder", icon: "📊", name: "Report Builder", rule: "Finish Sort, Group, Report" },
+    { id: "quiz_ready", icon: "🎓", name: "Quiz Ready", rule: "Finish the Quiz 2 Challenge" },
+    { id: "perfect", icon: "⭐", name: "Perfect Score", rule: "8 out of 8 in any level" },
+    { id: "on_fire", icon: "🔥", name: "On Fire", rule: "5 right answers in a row" },
+    { id: "no_hints", icon: "🧠", name: "Solo Thinker", rule: "A full level with no hints" },
+    { id: "bug_hunter", icon: "🐞", name: "Bug Hunter", rule: "Every bug question right" },
+    { id: "explorer", icon: "🐼", name: "Pandas Explorer", rule: "Finish all five levels" }
+  ];
+  var ALL_BUG_IDS = [];
+  LEVELS.forEach(function (lv) { lv.questions.forEach(function (q) { if (q.kind === "bug") ALL_BUG_IDS.push(q.id); }); });
+
+  // ---------- storage (works without it: progress then lasts for this visit only) ----------
+  var memory = null;
+  function blank() { return { name: "", levels: {}, badges: {}, bugsRight: {} }; }
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (raw) { var s = JSON.parse(raw); if (s && s.levels) return s; }
+    } catch (e) { /* storage blocked */ }
+    return memory || blank();
+  }
+  function save(s) {
+    memory = s;
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked */ }
+  }
+  var state = load();
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function show(id) { ["home", "quiz", "result", "certificate"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); window.scrollTo(0, 0); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function totalXP() { var t = 0; for (var k in state.levels) t += state.levels[k].bestXP || 0; return t; }
+  function rankFor(xp) { var r = RANKS[0]; RANKS.forEach(function (x) { if (xp >= x.min) r = x; }); return r; }
+  function nextRank(xp) { for (var i = 0; i < RANKS.length; i++) if (RANKS[i].min > xp) return RANKS[i]; return null; }
+  function starsFor(score) { return score === 8 ? 3 : score >= 6 ? 2 : 1; }
+  function starHTML(n, box) { box.innerHTML = ""; for (var i = 0; i < 3; i++) box.appendChild(el("span", i < n ? "on" : "", "★")); }
+  var NEED_FOR_FINAL = 2;
+  function weeksDone() { return LEVELS.filter(function (l) { return !l.final && state.levels[l.id]; }).length; }
+  function unlocked(i) { return !LEVELS[i].final || weeksDone() >= NEED_FOR_FINAL; }
+  function badgeCount() { return Object.keys(state.badges).length; }
+
+  var toastTimer = null, toastQueue = [];
+  function toast(html) {
+    toastQueue.push(html);
+    if (toastTimer) return;
+    (function next() {
+      if (!toastQueue.length) { toastTimer = null; return; }
+      var t = $("toast"); t.innerHTML = toastQueue.shift(); t.classList.add("show");
+      toastTimer = setTimeout(function () { t.classList.remove("show"); setTimeout(next, 400); }, 2600);
+    })();
+  }
+  function award(id) {
+    if (state.badges[id]) return false;
+    state.badges[id] = new Date().toISOString().slice(0, 10);
+    var b = BADGES.filter(function (x) { return x.id === id; })[0];
+    toast("New badge: <b>" + b.icon + " " + b.name + "</b>");
+    return true;
+  }
+
+  function updateHeader() {
+    var xp = totalXP();
+    $("hdr-xp").textContent = xp; $("hdr-rank").textContent = rankFor(xp).name; $("hdr-badges").textContent = badgeCount();
+  }
+
+  // ---------- home ----------
+  function renderHome() {
+    var xp = totalXP(), r = rankFor(xp), nr = nextRank(xp);
+    updateHeader();
+    $("rank-name").textContent = r.name;
+    $("rank-next").textContent = nr ? "· " + (nr.min - xp) + " XP to " + nr.name : "· top rank reached!";
+    var max = RANKS[RANKS.length - 1].min;
+    $("xp-fill").style.width = Math.min(100, Math.round(xp / max * 100)) + "%";
+    $("xp-text").textContent = xp + " XP";
+    $("nick").value = state.name || "";
+
+    var box = $("levels"); box.innerHTML = "";
+    LEVELS.forEach(function (lv, i) {
+      var rec = state.levels[lv.id], open = unlocked(i);
+      var c = el("div", "level" + (open ? "" : " locked"));
+      c.appendChild(el("div", "wk", lv.week));
+      c.appendChild(el("h3", null, lv.title));
+      c.appendChild(el("div", "topics", lv.topics));
+      var st = el("div", "stars"); starHTML(rec ? rec.stars : 0, st); c.appendChild(st);
+      if (rec) c.appendChild(el("div", "lock", "Best: " + rec.best + "/8 · " + rec.bestXP + " XP"));
+      var b = el("button", rec ? "secondary" : "", rec ? "Replay" : open ? "Start level" : "🔒 Locked");
+      b.disabled = !open;
+      if (!open) c.appendChild(el("div", "lock", "Finish any " + NEED_FOR_FINAL + " levels to unlock (" + weeksDone() + " done)"));
+      b.addEventListener("click", function () { startLevel(i); });
+      c.appendChild(b);
+      box.appendChild(c);
+    });
+
+    var bb = $("badges"); bb.innerHTML = "";
+    BADGES.forEach(function (b) {
+      var got = !!state.badges[b.id];
+      var d = el("div", "badge" + (got ? " got" : ""));
+      d.appendChild(el("span", "ic", b.icon));
+      d.appendChild(el("b", null, b.name));
+      d.appendChild(el("span", null, got ? "Earned " + state.badges[b.id] : b.rule));
+      bb.appendChild(d);
+    });
+  }
+
+  // ---------- the data file shown above the code ----------
+  function renderFile(q) {
+    var box = $("q-file"), csv = q.file && BANK.files ? BANK.files[q.file] : null;
+    box.innerHTML = "";
+    box.classList.toggle("hidden", !csv);
+    if (!csv) return;
+    var rows = csv.replace(/\n+$/, "").split("\n").map(function (r) { return r.split(","); });
+    var blanks = 0;
+    var t = el("table");
+    rows.forEach(function (r, i) {
+      var tr = el("tr");
+      r.forEach(function (v) {
+        var c = el(i === 0 ? "th" : "td", null, v);
+        if (i > 0 && v === "") { c.className = "blank"; c.title = "empty cell"; blanks++; }
+        tr.appendChild(c);
+      });
+      t.appendChild(tr);
+    });
+    box.appendChild(el("div", "cap", "📄 " + q.file + " — " + (rows.length - 1) + " rows, " + rows[0].length + " columns" + (blanks ? " · the shaded cells are empty" : "")));
+    box.appendChild(t);
+  }
+
+  // ---------- quiz ----------
+  var run = null;
+  function startLevel(i) {
+    var lv = LEVELS[i];
+    run = { li: i, lv: lv, qs: shuffle(lv.questions), n: 0, right: 0, xp: 0, streak: 0, bestStreak: 0, hints: 0, results: [], answered: false, hintUsed: false, badgesBefore: badgeCount() };
+    show("quiz");
+    renderQuestion();
+  }
+  function renderQuestion() {
+    var q = run.qs[run.n];
+    run.answered = false; run.hintUsed = false;
+    $("q-level").textContent = run.lv.week + " · " + run.lv.title + " — question " + (run.n + 1) + " of " + run.qs.length;
+    var dots = $("q-dots"); dots.innerHTML = "";
+    run.qs.forEach(function (_, k) {
+      var d = el("i"); if (k < run.results.length) d.className = run.results[k].ok ? "ok" : "no"; if (k === run.n) d.className += " cur"; dots.appendChild(d);
+    });
+    $("q-xp").textContent = run.xp; $("q-streak").textContent = run.streak;
+    var kind = $("q-kind");
+    var KINDS = { predict: "Predict the output", bug: "🐞 Find the bug", trace: "🔍 Trace the code", plan: "📝 Plan it (pseudocode)", write: "✍️ Choose the code" };
+    kind.textContent = KINDS[q.kind] || KINDS.predict;
+    kind.className = "kind" + (q.kind === "predict" ? "" : " " + q.kind);
+    $("q-code").textContent = q.code;
+    $("q-code").setAttribute("data-lang", q.kind === "plan" && !/^#/.test(q.code) ? "PSEUDOCODE" : "PYTHON");
+    renderFile(q);
+    $("q-text").textContent = q.q;
+    var opts = $("q-options"); opts.innerHTML = "";
+    var order = shuffle(q.options.map(function (_, k) { return k; }));
+    order.forEach(function (k, pos) {
+      var b = el("button", "opt");
+      b.dataset.k = k;
+      b.appendChild(el("span", "k", String(pos + 1)));
+      b.appendChild(el("span", "t" + (q.plain ? " plain" : ""), q.options[k]));
+      b.addEventListener("click", function () { answer(k, b); });
+      opts.appendChild(b);
+    });
+    $("q-hint").className = "hint"; $("q-hint").textContent = "💡 " + q.hint;
+    $("q-feedback").className = "feedback";
+    $("btn-hint").disabled = false;
+    $("btn-next").disabled = true;
+    $("btn-next").textContent = run.n === run.qs.length - 1 ? "See results →" : "Next →";
+  }
+  function answer(k, btn) {
+    if (run.answered) return;
+    run.answered = true;
+    var q = run.qs[run.n], ok = k === q.answer, gained = 0;
+    Array.prototype.forEach.call($("q-options").children, function (b) {
+      b.disabled = true;
+      if (+b.dataset.k === q.answer) b.classList.add("correct");
+    });
+    if (!ok) btn.classList.add("wrong");
+    if (ok) {
+      run.right++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
+      gained = XP_RIGHT + (run.streak >= 3 ? XP_STREAK : 0) - (run.hintUsed ? XP_HINT : 0);
+      if (q.kind === "bug") state.bugsRight[q.id] = true;
+    } else {
+      run.streak = 0;
+      gained = run.hintUsed ? -XP_HINT : 0;
+    }
+    run.xp = Math.max(0, run.xp + gained);
+    run.results.push({ q: q, ok: ok, picked: k });
+    var fb = $("q-feedback");
+    fb.className = "feedback show " + (ok ? "good" : "bad");
+    var praise = ["Correct!", "Nice work!", "Exactly right!", "Well done!"];
+    $("fb-title").textContent = ok ? praise[run.right % praise.length] + (gained > 0 ? "  +" + gained + " XP" : "") + (run.streak >= 3 ? "  🔥 " + run.streak + " in a row" : "")
+                                   : "Not quite — the right answer is highlighted.";
+    $("fb-text").textContent = q.explain;
+    $("fb-revisit").textContent = "📘 Revisit: " + q.revisit;
+    $("q-xp").textContent = run.xp; $("q-streak").textContent = run.streak;
+    $("btn-hint").disabled = true;
+    $("btn-next").disabled = false;
+    $("btn-next").focus();
+    if (run.streak >= 5 && award("on_fire")) { save(state); updateHeader(); }
+  }
+  function useHint() {
+    if (run.answered || run.hintUsed) return;
+    run.hintUsed = true; run.hints++;
+    $("q-hint").classList.add("show");
+    $("btn-hint").disabled = true;
+  }
+  function nextQuestion() {
+    if (!run.answered) return;
+    if (run.n < run.qs.length - 1) { run.n++; renderQuestion(); } else { finishLevel(); }
+  }
+
+  // ---------- result ----------
+  function finishLevel() {
+    var lv = run.lv, score = run.right, stars = starsFor(score);
+    var before = run.badgesBefore;
+    var rec = state.levels[lv.id];
+    var improved = !rec || score > rec.best || run.xp > rec.bestXP;
+    state.levels[lv.id] = {
+      best: rec ? Math.max(rec.best, score) : score,
+      bestXP: rec ? Math.max(rec.bestXP, run.xp) : run.xp,
+      stars: rec ? Math.max(rec.stars, stars) : stars,
+      plays: (rec ? rec.plays : 0) + 1
+    };
+    award(lv.badge);
+    if (score === 8) award("perfect");
+    if (run.hints === 0) award("no_hints");
+    if (ALL_BUG_IDS.every(function (id) { return state.bugsRight[id]; })) award("bug_hunter");
+    if (LEVELS.every(function (l) { return state.levels[l.id]; })) award("explorer");
+    save(state);
+    updateHeader();
+
+    $("r-level").textContent = lv.week + " · " + lv.title;
+    $("r-score").textContent = score + " / 8";
+    starHTML(stars, $("r-stars"));
+    var msg = score === 8 ? (lv.final ? "Perfect! Now open Jupyter and type the same lines yourself." : "Perfect! You have mastered " + lv.title.toLowerCase() + ".")
+            : score >= 6 ? "Great job — replay to reach 3 stars."
+            : score >= 4 ? "Good start. Read the explanations below, then replay."
+            : "Keep going — review " + (lv.final ? "the slides named below" : lv.week) + " in your lab notebook, then try again.";
+    $("r-msg").textContent = msg;
+    var finalLv = LEVELS.filter(function (l) { return l.final; })[0];
+    var nextOpen = !lv.final && finalLv && !state.levels[finalLv.id] && weeksDone() === NEED_FOR_FINAL ? " The Quiz 2 Challenge is now unlocked!" : "";
+    $("r-xp").textContent = "+" + run.xp + " XP this round" + (improved ? " (counts towards your best)" : " (your best stays " + state.levels[lv.id].bestXP + " XP)") + "." + nextOpen;
+    var nb = $("r-badges"); nb.innerHTML = "";
+    var gainedBadges = Object.keys(state.badges).length - before;
+    if (gainedBadges > 0) nb.appendChild(el("div", "muted", "🏅 " + gainedBadges + " new badge" + (gainedBadges > 1 ? "s" : "") + " — see the map."));
+
+    var rv = $("r-review"); rv.innerHTML = "";
+    rv.appendChild(el("h3", null, "Review"));
+    run.results.forEach(function (r, k) {
+      var p = el("p"); p.style.margin = "10px 0 0";
+      p.appendChild(el("b", null, (r.ok ? "✅ " : "❌ ") + "Q" + (k + 1) + ". "));
+      p.appendChild(document.createTextNode(r.q.q + " "));
+      var s = el("span", "muted", r.ok ? "" : "Answer: " + r.q.options[r.q.answer].replace(/\n/g, " / ") + ". " + r.q.revisit);
+      p.appendChild(s);
+      rv.appendChild(p);
+    });
+    show("result");
+  }
+
+  // ---------- certificate ----------
+  function renderCert() {
+    var xp = totalXP();
+    var done = LEVELS.filter(function (l) { return state.levels[l.id]; }).length;
+    var stars = 0; LEVELS.forEach(function (l) { if (state.levels[l.id]) stars += state.levels[l.id].stars; });
+    $("c-name").textContent = (state.name || "").trim() || "Your name here";
+    $("c-line").textContent = "has completed " + done + " of " + LEVELS.length + " levels with " + stars + " stars and " + xp + " XP — rank: " + rankFor(xp).name + ".";
+    var icons = BADGES.filter(function (b) { return state.badges[b.id]; }).map(function (b) { return b.icon; });
+    $("c-icons").textContent = icons.length ? icons.join(" ") : "Earn badges to show them here";
+    $("c-date").textContent = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    show("certificate");
+  }
+
+  // ---------- events ----------
+  $("nick").addEventListener("input", function () { state.name = this.value.slice(0, 40); save(state); });
+  $("btn-hint").addEventListener("click", useHint);
+  $("btn-next").addEventListener("click", nextQuestion);
+  $("btn-quit").addEventListener("click", function () { if (!run.results.length || window.confirm("Leave this level? This round will not be saved.")) { renderHome(); show("home"); } });
+  $("btn-replay").addEventListener("click", function () { startLevel(run.li); });
+  $("btn-map").addEventListener("click", function () { renderHome(); show("home"); });
+  $("btn-cert").addEventListener("click", renderCert);
+  $("btn-cert-back").addEventListener("click", function () { renderHome(); show("home"); });
+  $("btn-print").addEventListener("click", function () { window.print(); });
+  $("btn-reset").addEventListener("click", function () {
+    if (window.confirm("Reset all your XP, stars and badges on this device?")) { state = blank(); save(state); renderHome(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if ($("quiz").classList.contains("hidden") || e.target.tagName === "INPUT") return;
+    if (/^[1-4]$/.test(e.key) && !run.answered) {
+      var b = $("q-options").children[+e.key - 1]; if (b) b.click();
+    } else if (e.key === "Enter" && run.answered) {
+      e.preventDefault(); nextQuestion();
+    }
+  });
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
